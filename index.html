@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kanban Board</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <style>
+      * { font-family: 'Sora', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', monospace; }
+
+      body {
+        background-color: #f0ede8;
+        background-image:
+          radial-gradient(circle at 20% 20%, #ddd6cc 0%, transparent 50%),
+          radial-gradient(circle at 80% 80%, #e8e2da 0%, transparent 50%);
+        min-height: 100vh;
+      }
+
+      /* scrollbar */
+      .card-container::-webkit-scrollbar { width: 4px; }
+      .card-container::-webkit-scrollbar-track { background: transparent; }
+      .card-container::-webkit-scrollbar-thumb { background: #c9c0b4; border-radius: 10px; }
+
+      /* card hover */
+      .card {
+        transition: box-shadow 0.2s ease, transform 0.15s ease;
+      }
+      .card:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        transform: translateY(-1px);
+      }
+
+      /* column entrance */
+      .column {
+        animation: slideUp 0.4s ease both;
+      }
+      @keyframes slideUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      /* add btn pulse */
+      .add-btn:active { transform: scale(0.97); }
+
+      /* tag pill */
+      .tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+      }
+
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        opacity: 0.4;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+
+    <!-- Header -->
+    <header class="px-8 py-4 flex items-center justify-between border-b border-stone-200 bg-[#f0ede8]/80 backdrop-blur sticky top-0 z-10">
+      <div class="flex items-center gap-3">
+        <span class="text-stone-800 font-semibold text-base tracking-tight">kanban</span>
+      </div>
+    </header>
+
+    <!-- Main Board -->
+    <main class="p-6 md:p-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-7xl mx-auto">
+
+      <!-- Column: To Do -->
+      <section class="column" style="animation-delay:0s">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <!-- <div class="flex items-center gap-2"> -->
+            <h2 class="text-stone-700 font-semibold text-sm tracking-wide">To Do</h2>
+          <!-- </div> -->
+        </div>
+        <div class="bg-stone-100 border border-stone-200 rounded-2xl p-3 flex flex-col gap-3 min-h-[60vh] max-h-[72vh] shadow-sm">
+          <div class="card-container todo-container flex-1 overflow-y-auto flex flex-col gap-2.5 pr-0.5"></div>
+          <button
+            class="add-btn w-full bg-white border border-stone-200 hover:border-stone-300 hover:bg-stone-50 text-stone-500 hover:text-stone-700 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 text-sm font-medium transition-all duration-150"
+            data-target="todo-container"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Add card
+          </button>
+        </div>
+      </section>
+
+      <!-- Column: In Progress -->
+      <section class="column" style="animation-delay:0.1s">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <!-- <div class="flex items-center gap-2"> -->
+            <h2 class="text-stone-700 font-semibold text-sm tracking-wide">In Progress</h2>
+          <!-- </div> -->
+        </div>
+        <div class="bg-stone-100 border border-stone-200 rounded-2xl p-3 flex flex-col gap-3 min-h-[60vh] max-h-[72vh] shadow-sm">
+          <div class="card-container progress-container flex-1 overflow-y-auto flex flex-col gap-2.5 pr-0.5"></div>
+          <button
+            class="add-btn w-full bg-white border border-stone-200 hover:border-stone-300 hover:bg-stone-50 text-stone-500 hover:text-stone-700 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 text-sm font-medium transition-all duration-150"
+            data-target="progress-container"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Add card
+          </button>
+        </div>
+      </section>
+
+      <!-- Column: Done -->
+      <section class="column" style="animation-delay:0.2s">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <h2 class="text-stone-700 font-semibold text-sm tracking-wide">Done</h2>
+          </div>
+        </div>
+        <div class="bg-stone-100 border border-stone-200 rounded-2xl p-3 flex flex-col gap-3 min-h-[60vh] max-h-[72vh] shadow-sm">
+          <div class="card-container done-container flex-1 overflow-y-auto flex flex-col gap-2.5 pr-0.5"></div>
+          <button
+            class="add-btn w-full bg-white border border-stone-200 hover:border-stone-300 hover:bg-stone-50 text-stone-500 hover:text-stone-700 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 text-sm font-medium transition-all duration-150"
+            data-target="done-container"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Add card
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <script src="script1.js"></script>
+  </body>
+</html>
